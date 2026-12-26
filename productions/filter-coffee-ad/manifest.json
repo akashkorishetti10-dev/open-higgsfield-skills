@@ -124,6 +124,30 @@
       "file": "filter-coffee-ad/google-colab/s01_still_v2/flux2k_00002_.png",
       "verdict": "unjudged",
       "source": "google-colab package run"
+     },
+     {
+      "n": 3,
+      "route": "still.flux2_4b",
+      "seed": 321,
+      "file": "filter-coffee-ad/google-colab-2/s01_still/flux2k_00001_.png",
+      "verdict": "unjudged",
+      "source": "google-colab package run"
+     },
+     {
+      "n": 4,
+      "route": "still.flux2_4b",
+      "seed": 1321,
+      "file": "filter-coffee-ad/google-colab-2/s01_still_v2/flux2k_00002_.png",
+      "verdict": "unjudged",
+      "source": "google-colab package run"
+     },
+     {
+      "n": 5,
+      "route": "still.flux2_4b",
+      "seed": 2321,
+      "file": "filter-coffee-ad/google-colab-2/s01_still_v3/flux2k_00003_.png",
+      "verdict": "unjudged",
+      "source": "google-colab package run"
      }
     ]
    },
@@ -176,6 +200,30 @@
       "route": "still.flux2_4b",
       "seed": 1312,
       "file": "filter-coffee-ad/google-colab/s02_still_v2/flux2k_00004_.png",
+      "verdict": "unjudged",
+      "source": "google-colab package run"
+     },
+     {
+      "n": 3,
+      "route": "still.flux2_4b",
+      "seed": 322,
+      "file": "filter-coffee-ad/google-colab-2/s02_still/flux2k_00004_.png",
+      "verdict": "unjudged",
+      "source": "google-colab package run"
+     },
+     {
+      "n": 4,
+      "route": "still.flux2_4b",
+      "seed": 1322,
+      "file": "filter-coffee-ad/google-colab-2/s02_still_v2/flux2k_00005_.png",
+      "verdict": "unjudged",
+      "source": "google-colab package run"
+     },
+     {
+      "n": 5,
+      "route": "still.flux2_4b",
+      "seed": 2322,
+      "file": "filter-coffee-ad/google-colab-2/s02_still_v3/flux2k_00006_.png",
       "verdict": "unjudged",
       "source": "google-colab package run"
      }
@@ -232,6 +280,30 @@
       "file": "filter-coffee-ad/google-colab/s03_still_v2/flux2k_00006_.png",
       "verdict": "unjudged",
       "source": "google-colab package run"
+     },
+     {
+      "n": 3,
+      "route": "still.flux2_4b",
+      "seed": 323,
+      "file": "filter-coffee-ad/google-colab-2/s03_still/flux2k_00007_.png",
+      "verdict": "unjudged",
+      "source": "google-colab package run"
+     },
+     {
+      "n": 4,
+      "route": "still.flux2_4b",
+      "seed": 1323,
+      "file": "filter-coffee-ad/google-colab-2/s03_still_v2/flux2k_00008_.png",
+      "verdict": "unjudged",
+      "source": "google-colab package run"
+     },
+     {
+      "n": 5,
+      "route": "still.flux2_4b",
+      "seed": 2323,
+      "file": "filter-coffee-ad/google-colab-2/s03_still_v3/flux2k_00009_.png",
+      "verdict": "unjudged",
+      "source": "google-colab package run"
      }
     ]
    },
@@ -256,7 +328,24 @@
    "route": "audio.voice",
    "status": "pending",
    "params": {},
-   "seed": 7
+   "seed": 7,
+   "lines": [
+    {
+     "shot": "s01",
+     "file": "filter-coffee-ad/google-colab-2/vo_s01/rosesfield-voice_00001.mp3",
+     "seconds": null
+    },
+    {
+     "shot": "s02",
+     "file": "filter-coffee-ad/google-colab-2/vo_s02/rosesfield-voice_00002.mp3",
+     "seconds": null
+    },
+    {
+     "shot": "s03",
+     "file": "filter-coffee-ad/google-colab-2/vo_s03/rosesfield-voice_00003.mp3",
+     "seconds": null
+    }
+   ]
   },
   "music": {
    "route": "audio.music_ace15_lite",
@@ -267,7 +356,8 @@
     "bpm": 72,
     "key": "D major"
    },
-   "seed": 11
+   "seed": 11,
+   "file": "filter-coffee-ad/google-colab-2/music/audio_00001.mp3"
   }
  },
  "post": [],
@@ -307,6 +397,26 @@
    "detail": {
     "files": 6,
     "tier": "draft"
+   }
+  },
+  {
+   "t": "2026-12-26T09:39:03",
+   "event": "google_colab_ingest",
+   "detail": {
+    "files": 13,
+    "tier": "draft"
+   }
+  },
+  {
+   "t": "2026-12-26T09:39:36",
+   "event": "run1b_review",
+   "detail": {
+    "approved_by_user": "repair run, 45 min cap",
+    "music": "reject: falls silent at 9.0 s of 17 s",
+    "vo_s01": "1.9 s, awaiting user listen",
+    "vo_s02": "2.6 s for 9 words, fast or cut short; awaiting user listen",
+    "vo_s03": "reject: 32.4 s for an 8-word line",
+    "stills": "awaiting user pick"
    }
   }
  ]
