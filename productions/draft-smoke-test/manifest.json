@@ -61,15 +61,15 @@
  },
  "stages": {
   "intake": "done",
-  "preflight": "pending",
-  "bible": "pending",
-  "plan": "pending",
-  "stills": "pending",
-  "video": "pending",
-  "continuity": "pending",
-  "audio": "pending",
-  "post": "pending",
-  "assembly": "pending",
+  "preflight": "done",
+  "bible": "done",
+  "plan": "done",
+  "stills": "done",
+  "video": "done",
+  "continuity": "done",
+  "audio": "done",
+  "post": "done",
+  "assembly": "done",
   "critique": "pending"
  },
  "shots": [
@@ -89,7 +89,7 @@
    "transition_in": "cut",
    "still": {
     "route": "still.flux2_4b",
-    "status": "pending",
+    "status": "done",
     "prompt": "Photo, medium close-up of a plain white ceramic coffee mug on a wooden table beside a window, soft morning light from the left, faint steam rising, blurred green garden behind, no text, no people.",
     "seed": 101,
     "attempts": [
@@ -98,14 +98,15 @@
       "route": "still.flux2_4b",
       "seed": 101,
       "file": "draft-smoke-test/google-colab/s01_still/flux2k_00001_.png",
-      "verdict": "unjudged",
+      "verdict": "pass",
       "source": "google-colab package run"
      }
-    ]
+    ],
+    "approved": "draft-smoke-test/google-colab/s01_still/flux2k_00001_.png"
    },
    "video": {
     "route": "camera.fun",
-    "status": "pending",
+    "status": "done",
     "prompt": "Slow dolly-in toward the white mug on the wooden table. Steam rises gently. Soft morning light, steady camera.",
     "seed": 202,
     "params": {
@@ -118,18 +119,19 @@
       "route": "camera.fun",
       "seed": 202,
       "file": "draft-smoke-test/google-colab/s01_video/vd_cam_00001.mp4",
-      "verdict": "unjudged",
+      "verdict": "pass",
       "source": "google-colab package run"
      }
-    ]
+    ],
+    "approved": "draft-smoke-test/google-colab/s01_video/vd_cam_00001.mp4"
    },
-   "status": "pending"
+   "status": "done"
   }
  ],
  "audio": {},
  "post": [],
  "assembly": {
-  "status": "pending",
+  "status": "done",
   "xfade": 0,
   "captions": "off",
   "exports": [
@@ -139,7 +141,7 @@
     "file": null
    }
   ],
-  "output": null
+  "output": "draft-smoke-test/draft-smoke-test.mp4"
  },
  "cost": {
   "renders": 0,
@@ -153,6 +155,16 @@
    "detail": {
     "files": 2,
     "tier": "draft"
+   }
+  },
+  {
+   "t": "2026-12-26T08:55:24",
+   "event": "takes_accepted",
+   "detail": {
+    "by": "user",
+    "shots": [
+     "s01"
+    ]
    }
   }
  ]
