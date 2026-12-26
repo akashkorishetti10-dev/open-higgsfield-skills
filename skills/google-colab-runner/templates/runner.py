@@ -51,6 +51,7 @@ def main():
     p.add_argument("--max-minutes", type=float, help="hard wall-clock cap for this runner (default: jobs.json max_session_minutes)")
     p.add_argument("--timeout", type=float, default=1800, help="per-job timeout in seconds")
     p.add_argument("--list", action="store_true")
+    p.add_argument("--routes", help="comma list: run only the jobs on these routes")
     p.add_argument("--gpu-name"); p.add_argument("--vram-gb", type=float)
     a = p.parse_args()
     plan = json.load(open(os.path.join(HERE, "jobs.json")))
@@ -62,11 +63,13 @@ def main():
         for j in jobs: print(f"  {j['id']:16} {j['kind']:6} {j['route']}")
         for n in plan["tiers"][tier]["notes"]: print("  note:", n)
         return 0
+    only = set(a.routes.split(",")) if a.routes else None
     os.makedirs(a.out, exist_ok=True)
     sp = os.path.join(a.out, "state.json")
     state = json.load(open(sp)) if os.path.isfile(sp) else {"tier": tier, "jobs": {}, "runs": []}
     if state["tier"] != tier:
         print(f"state.json was made at tier {state['tier']}; keeping that tier so the run stays consistent"); tier = state["tier"]; jobs = plan["tiers"][tier]["jobs"]
+    if only: jobs = [j for j in jobs if j["route"] in only]
     state["runs"].append({"started": time.strftime("%Y-%m-%dT%H:%M:%S"), "gpu": name, "url": a.url})
     cap = a.max_minutes or plan.get("max_session_minutes"); t0 = time.time()
 
@@ -118,7 +121,7 @@ def main():
                 save(); print("ComfyUI is unreachable (session dropped?). Re-run the runner cell after a restart; finished jobs are kept."); return 5
         save()
     save()
-    done = sum(1 for v in state["jobs"].values() if v["status"] == "done")
+    done = sum(1 for j in jobs if (state["jobs"].get(j["id"]) or {}).get("status") == "done")
     print(f"done {done}/{len(jobs)} jobs, {failed} failed. state: {sp}")
     return 0 if done == len(jobs) else 4
 

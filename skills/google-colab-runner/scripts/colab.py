@@ -428,7 +428,8 @@ def teardown(url):
 # ------------------------------------------------------------ ingest packaged-run outputs
 def ingest(mpath, src):
     m = json.load(open(mpath)); mdir = os.path.dirname(os.path.abspath(mpath))
-    dst = os.path.join(mdir, m["id"], "google-colab")
+    dst = base = os.path.join(mdir, m["id"], "google-colab"); k = 1
+    while os.path.isdir(dst): k += 1; dst = f"{base}-{k}"  # every run keeps its own folder; earlier takes stay
     if os.path.isfile(src):
         zipfile.ZipFile(src).extractall(dst)
     else:
@@ -447,6 +448,9 @@ def ingest(mpath, src):
         j = state["jobs"].get(f"vo_{s['id']}"); vo = m["audio"].get("voiceover")
         if vo and j and j.get("status") == "done" and j.get("files") and not any(x["shot"] == s["id"] for x in vo.setdefault("lines", [])):
             vo["lines"].append({"shot": s["id"], "file": os.path.relpath(os.path.join(dst, j["files"][0]), mdir), "seconds": None}); n += 1
+    j = state["jobs"].get("music")
+    if m["audio"].get("music") and j and j.get("status") == "done" and j.get("files"):
+        m["audio"]["music"]["file"] = os.path.relpath(os.path.join(dst, j["files"][0]), mdir); n += 1
     m["log"].append({"t": time.strftime("%Y-%m-%dT%H:%M:%S"), "event": "google_colab_ingest", "detail": {"files": n, "tier": state.get("tier")}})
     json.dump(m, open(mpath, "w"), indent=1)
     print(f"ingested {n} outputs as unjudged attempts. Judge them with still-qa / shot-qc, then run direct.py run for continuity onward.")

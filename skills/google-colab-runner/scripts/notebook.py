@@ -173,13 +173,22 @@ if skipped and not ALLOW_MISSING_MODELS: raise RuntimeError("stopped before rend
         code("""
 #@title 6. Start ComfyUI (127.0.0.1:8188) and wait until it answers
 import threading
-log = open(f"{ROOT}/comfyui.log", "a")
-COMFY_PROC = subprocess.Popen(["python", "main.py", "--listen", "127.0.0.1", "--port", "8188"], cwd=COMFY, stdout=log, stderr=log)
-for _ in range(180):
-    try:
-        urllib.request.urlopen("http://127.0.0.1:8188/system_stats", timeout=2); print("ComfyUI is up"); break
-    except Exception: time.sleep(2)
-else: raise SystemExit("ComfyUI did not start; see /content/comfyui.log")
+COMFY_PROC = globals().get("COMFY_PROC")
+def start_comfy():  # always a fresh process, so the previous model's memory is given back
+    global COMFY_PROC
+    if COMFY_PROC and COMFY_PROC.poll() is None:
+        COMFY_PROC.terminate()
+        try: COMFY_PROC.wait(30)
+        except subprocess.TimeoutExpired: COMFY_PROC.kill(); COMFY_PROC.wait()
+    log = open(f"{ROOT}/comfyui.log", "a")
+    COMFY_PROC = subprocess.Popen(["python", "main.py", "--listen", "127.0.0.1", "--port", "8188"], cwd=COMFY, stdout=log, stderr=log)
+    for _ in range(180):
+        if COMFY_PROC.poll() is not None: break
+        try:
+            urllib.request.urlopen("http://127.0.0.1:8188/system_stats", timeout=2); print("ComfyUI is up"); return
+        except Exception: time.sleep(2)
+    raise RuntimeError("ComfyUI did not start; see /content/comfyui.log")
+start_comfy()
 """, True),
         code("""
 #@title 7. Watchdog: release the runtime at the cap, when idle, or on a teardown request
@@ -211,6 +220,7 @@ RUNNER_ACTIVE = False
 def collect():
     out = f"{ROOT}/{BUNDLE}/outputs"
     if not os.path.isdir(out): return None
+    if os.path.isfile(f"{ROOT}/comfyui.log"): shutil.copy2(f"{ROOT}/comfyui.log", f"{out}/comfyui.log")  # for diagnosis
     z = shutil.make_archive(f"{ROOT}/{BUNDLE}-outputs", "zip", out)
     if OUTPUT == "drive" and os.path.isdir("/content/drive/MyDrive"):
         shutil.copy2(z, "/content/drive/MyDrive/"); print("copied to Drive:", os.path.basename(z))
@@ -245,11 +255,22 @@ else:
 if MODE == "package":
     RUNNER_ACTIVE = True
     try:
-        rc = subprocess.run(["python", f"{ROOT}/{BUNDLE}/runner.py", "--tier", CHOSEN, "--out", f"{ROOT}/{BUNDLE}/outputs",
-                             "--max-minutes", str(max(1, MAX_SESSION_MINUTES - (time.time() - SESSION_T0) / 60 - 3))]).returncode
+        # one model family at a time, each in a fresh ComfyUI: 12-13 GB of system RAM does not hold two. Voice goes last.
+        routes = sorted(dict.fromkeys(j["route"] for j in JOBS["tiers"][CHOSEN]["jobs"]), key=lambda r: r == "audio.voice")
+        results = {}
+        for i, route in enumerate(routes):
+            for attempt in (1, 2):
+                left = MAX_SESSION_MINUTES - (time.time() - SESSION_T0) / 60 - 3
+                if left < 1: results[route] = "not run: session cap"; break
+                if i or attempt > 1: start_comfy()
+                rc = subprocess.run(["python", f"{ROOT}/{BUNDLE}/runner.py", "--tier", CHOSEN, "--routes", route,
+                                     "--out", f"{ROOT}/{BUNDLE}/outputs", "--max-minutes", str(left)]).returncode
+                results[route] = {0: "done", 4: "some jobs failed", 5: "ComfyUI crashed"}.get(rc, f"exit {rc}")
+                if rc != 5: break
+                time.sleep(3); print("ComfyUI exit code:", COMFY_PROC.poll(), "(-9 usually means the machine ran out of memory)")
     finally:
         RUNNER_ACTIVE = False
-    print("runner exit", rc, "(0 = all done, 4 = some jobs failed or blocked, 5 = ComfyUI unreachable)")
+    print("RESULT:", results)
 else:
     print("orchestrate mode: the director submits the jobs; leave this notebook open")
 """, True),
