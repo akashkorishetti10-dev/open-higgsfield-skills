@@ -11,6 +11,7 @@ Run every graph with the bundled client: `python scripts/comfy_client.py --url $
 |---|---|---|
 | **Default.** Music, or a song up to 10 minutes | `music_ace_music_flash.api.json` | `2.value` (style), `3.value` lyrics (**empty** means instrumental), `4.value` maximum seconds, `5.seed` |
 | Music under a permissive licence | `music_ace_step15.api.json` | `4.tags` (genre, instruments, BPM, mood), `4.lyrics` (or `[instrumental]`), `6.seconds`, `4.seed` |
+| The same on a small GPU (10 GB of files instead of 20) | `music_ace_step15_lite.api.json` | as above, plus `4.duration`, `4.bpm`, `4.keyscale` |
 | Alternate music model | `music_minimax_music3.api.json` | `13.caption`, `13.lyrics` |
 | SFX / ambience | `sfx_stable_audio_open.api.json` | `3.text`, `5.seconds` (up to about 47 s) |
 | SFX, newer model | `sfx_stable_audio_3.api.json` | `6.text`, `11.seconds` |

@@ -298,6 +298,22 @@
    "gated": false,
    "url": "https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors"
   },
+  "acestep_v1.5_turbo.safetensors": {
+   "dir": "diffusion_models",
+   "skills": [
+    "music-sfx"
+   ],
+   "loaders": [
+    "UNETLoader.unet_name"
+   ],
+   "license": "apache-2.0 repackage; MIT upstream (ACE-Step/Ace-Step1.5)",
+   "repo": "Comfy-Org/ACE-Step-1.5",
+   "path": "split_files/diffusion_models/acestep_v1.5_turbo.safetensors",
+   "revision": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+   "bytes": 4787825604,
+   "gated": false,
+   "url": "https://huggingface.co/Comfy-Org/ACE-Step-1.5/resolve/371bb1680f8c88d8c1083f6ffb6330d3d55bff76/split_files/diffusion_models/acestep_v1.5_turbo.safetensors"
+  },
   "acestep_v1.5_xl_turbo_bf16.safetensors": {
    "dir": "diffusion_models",
    "skills": [
@@ -1501,6 +1517,22 @@
    "bytes": 1191588248,
    "gated": false,
    "url": "https://huggingface.co/Comfy-Org/ACE-Step-1.5/resolve/371bb1680f8c88d8c1083f6ffb6330d3d55bff76/split_files/text_encoders/qwen_0.6b_ace15.safetensors"
+  },
+  "qwen_1.7b_ace15.safetensors": {
+   "dir": "text_encoders",
+   "skills": [
+    "music-sfx"
+   ],
+   "loaders": [
+    "DualCLIPLoader.clip_name2"
+   ],
+   "license": "apache-2.0 repackage; MIT upstream (ACE-Step/Ace-Step1.5)",
+   "repo": "Comfy-Org/ACE-Step-1.5",
+   "path": "split_files/text_encoders/qwen_1.7b_ace15.safetensors",
+   "revision": "371bb1680f8c88d8c1083f6ffb6330d3d55bff76",
+   "bytes": 3708523360,
+   "gated": false,
+   "url": "https://huggingface.co/Comfy-Org/ACE-Step-1.5/resolve/371bb1680f8c88d8c1083f6ffb6330d3d55bff76/split_files/text_encoders/qwen_1.7b_ace15.safetensors"
   },
   "qwen_2.5_vl_7b_fp8_scaled.safetensors": {
    "dir": "text_encoders",

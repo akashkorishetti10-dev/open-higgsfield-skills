@@ -236,12 +236,26 @@ def build_jobs(m0, tier, mdir):
     return m, jobs, notes, assets
 
 
+def with_variants(jobs, n):
+    """Extra seeds of every still, as <shot>_still_v2, _v3 ... so a person can pick one before video."""
+    out = []
+    for j in jobs:
+        out.append(j)
+        for v in range(2, n + 1) if j["kind"] == "still" else ():
+            k = copy.deepcopy(j); k["id"] = f"{j['id']}_v{v}"; k["workflow"] = j["workflow"].replace(j["id"], k["id"])
+            for t in ROUTES[j["route"]]["inputs"].get("seed", []):
+                nid, _, inp = t.rpartition("."); k["_wf"][nid]["inputs"][inp] += 1000 * (v - 1)
+            out.append(k)
+    return out
+
+
 # ------------------------------------------------------------ package
-def package(mpath, out, make_zip=True, max_minutes=None):
+def package(mpath, out, make_zip=True, max_minutes=None, kinds=None, still_variants=1, label=None):
     m = json.load(open(mpath)); mdir = os.path.dirname(os.path.abspath(mpath))
     errs = direct.validate(m, json.load(open(direct.SCHEMA))) + direct.rules(m, ROUTES)
     if errs:
         print("manifest invalid:\n  " + "\n  ".join(errs)); return 2
+    if label: m["id"] += "-" + label  # separate bundle and zip names for a partial run
     name = f"{m['id']}-google-colab"; b = os.path.join(out, name)
     if os.path.isdir(b): shutil.rmtree(b)
     os.makedirs(os.path.join(b, "assets"))
@@ -249,6 +263,10 @@ def package(mpath, out, make_zip=True, max_minutes=None):
     allmodels, allpacks, plan, missing_assets = {}, set(), {}, []
     for t in tiers:
         mt, jobs, notes, assets = build_jobs(m, t, mdir)
+        if still_variants > 1: jobs = with_variants(jobs, still_variants)
+        if kinds: jobs = [j for j in jobs if j["kind"] in kinds]
+        lost = sorted({f["from"][4:] for j in jobs for f in j["files"] if str(f["from"]).startswith("job:")} - {j["id"] for j in jobs})
+        if lost: print("these jobs feed selected ones but are left out; approve their files in the manifest first:", lost); return 2
         os.makedirs(os.path.join(b, "workflows", t))
         models = set()
         for j in jobs:
@@ -259,6 +277,7 @@ def package(mpath, out, make_zip=True, max_minutes=None):
                 dst = os.path.join(b, "assets", v); os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copy2(p, dst)
             elif v not in missing_assets: missing_assets.append(v)
         est = estimate(mt, {"draft": "T4", "standard": "L4", "max": "A100"}[t], None, sorted(models), tier=t)
+        if kinds: est["assumptions"] += "; render time is for the full manifest, not only the selected kinds"
         plan[t] = {"min_vram_gb": direct.TIERS[t]["min_vram"], "jobs": jobs, "models": sorted(models), "notes": notes, "estimate": est}
         for f in models: allmodels[f] = MODELS.get(f) or {"url": None, "license": "unknown", "dir": "diffusion_models"}
     lock = {"comfyui": NODES["comfyui"], "packs": {u: NODES["packs"].get(u) for u in sorted(allpacks)}, "bundled": []}
@@ -418,8 +437,9 @@ def ingest(mpath, src):
     n = 0
     for s in m["shots"]:
         for part in ("still", "video"):
-            j = state["jobs"].get(f"{s['id']}_{part}")
-            if j and j.get("status") == "done" and j.get("files"):
+            jid = f"{s['id']}_{part}"
+            for j in [v for k, v in state["jobs"].items() if k == jid or k.startswith(jid + "_v")]:
+                if j.get("status") != "done" or not j.get("files"): continue
                 f = os.path.relpath(os.path.join(dst, j["files"][0]), mdir)
                 s[part].setdefault("attempts", []).append({"n": len(s[part]["attempts"]) + 1, "route": j["route"], "seed": j.get("seed"),
                                                            "file": f, "verdict": "unjudged", "source": "google-colab package run"})
@@ -439,6 +459,9 @@ def main(argv=None):
     e = sp.add_parser("estimate"); e.add_argument("manifest"); e.add_argument("--gpu"); e.add_argument("--cu-per-hour", type=float)
     k = sp.add_parser("package"); k.add_argument("manifest"); k.add_argument("--out", default="dist"); k.add_argument("--no-zip", action="store_true")
     k.add_argument("--max-session-minutes", type=float)
+    k.add_argument("--kinds", help="comma list of job kinds to package: still,video,extra,audio (default all)")
+    k.add_argument("--still-variants", type=int, default=1, help="seeds per still")
+    k.add_argument("--label", help="suffix for the bundle name, e.g. run1")
     o = sp.add_parser("orchestrate"); o.add_argument("manifest"); o.add_argument("--url", required=True)
     o.add_argument("--max-cu", type=float); o.add_argument("--cu-per-hour", type=float)
     o.add_argument("--no-cap-ok", action="store_true", help="allow a run with no compute-unit cap (render caps still apply)")
@@ -448,7 +471,7 @@ def main(argv=None):
     a = p.parse_args(argv)
     if a.cmd == "estimate":
         m = json.load(open(a.manifest)); print(json.dumps(estimate(m, a.gpu, a.cu_per_hour), indent=1)); return 0
-    if a.cmd == "package": return package(a.manifest, a.out, not a.no_zip, a.max_session_minutes)
+    if a.cmd == "package": return package(a.manifest, a.out, not a.no_zip, a.max_session_minutes, a.kinds and a.kinds.split(","), a.still_variants, a.label)
     if a.cmd == "orchestrate": return orchestrate(a)
     if a.cmd == "teardown": return teardown(a.url)
     if a.cmd == "ingest": return ingest(a.manifest, a.outputs)

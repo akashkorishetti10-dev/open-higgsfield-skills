@@ -54,8 +54,8 @@
   "pass_min": 2
  },
  "gates": {
-  "bible": "human",
-  "plan": "human",
+  "bible": "approved",
+  "plan": "approved",
   "spend": "human",
   "final": "human"
  },
@@ -205,11 +205,13 @@
    "seed": 7
   },
   "music": {
-   "route": "audio.music_ace15",
+   "route": "audio.music_ace15_lite",
    "status": "pending",
    "params": {
     "tags": "cinematic ambient, warm felt piano, soft veena-like plucked strings, gentle low strings, slow build, 72 bpm, intimate, premium, instrumental",
-    "lyrics": "[instrumental]"
+    "lyrics": "[instrumental]",
+    "bpm": 72,
+    "key": "D major"
    },
    "seed": 11
   }
@@ -233,5 +235,17 @@
   "estimate_gpu_minutes": null,
   "actual_gpu_minutes": null
  },
- "log": []
+ "log": [
+  {
+   "t": "2026-12-26T09:05:19",
+   "event": "user_approval",
+   "detail": {
+    "gates": [
+     "bible",
+     "plan"
+    ],
+    "spend": "Run 1 only: stills, voice, music; 45 min cap on a T4"
+   }
+  }
+ ]
 }
