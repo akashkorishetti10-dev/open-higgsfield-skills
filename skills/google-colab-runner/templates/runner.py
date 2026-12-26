@@ -106,7 +106,8 @@ def main():
         print(f"run  {j['id']} ({j['route']})", flush=True); t1 = time.time()
         try:
             pid = cc.submit(a.url, wf)
-            r = cc.wait(a.url, [pid], a.timeout)[0]
+            left = cap * 60 - (time.time() - t0) if cap else a.timeout  # never wait past the cap: the zip must still download
+            r = cc.wait(a.url, [pid], max(30, min(a.timeout, left)))[0]
             if r["status"] != "done":
                 raise RuntimeError(f"status {r['status']}: {r.get('messages') or r.get('error')}")
             d = os.path.join(a.out, j["id"])

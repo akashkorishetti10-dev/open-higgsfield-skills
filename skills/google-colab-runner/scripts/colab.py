@@ -236,12 +236,19 @@ def build_jobs(m0, tier, mdir):
     return m, jobs, notes, assets
 
 
-def with_variants(jobs, n):
-    """Extra seeds of every still, as <shot>_still_v2, _v3 ... so a person can pick one before video."""
+def parse_takes(txt):
+    """'s02_video=2,music=2' -> {'s02_video': 2, 'music': 2}"""
+    return {k.strip(): int(v) for k, v in (x.split("=", 1) for x in (txt or "").split(",") if x.strip())}
+
+
+def with_variants(jobs, n, takes=None):
+    """Extra seeds as <job>_v2, _v3 ...: n for every still, or takes[job id] for any one job."""
+    takes = takes or {}; unknown = set(takes) - {j["id"] for j in jobs}
+    if unknown: raise SystemExit(f"--takes: no such job {sorted(unknown)}")
     out = []
     for j in jobs:
         out.append(j)
-        for v in range(2, n + 1) if j["kind"] == "still" else ():
+        for v in range(2, takes.get(j["id"], n if j["kind"] == "still" else 1) + 1):
             k = copy.deepcopy(j); k["id"] = f"{j['id']}_v{v}"; k["workflow"] = j["workflow"].replace(j["id"], k["id"])
             for t in ROUTES[j["route"]]["inputs"].get("seed", []):
                 nid, _, inp = t.rpartition("."); k["_wf"][nid]["inputs"][inp] += 1000 * (v - 1)
@@ -250,7 +257,7 @@ def with_variants(jobs, n):
 
 
 # ------------------------------------------------------------ package
-def package(mpath, out, make_zip=True, max_minutes=None, kinds=None, still_variants=1, label=None):
+def package(mpath, out, make_zip=True, max_minutes=None, kinds=None, still_variants=1, label=None, takes=None, embed_assets=False, alt_lines=None, work_minutes=None):
     m = json.load(open(mpath)); mdir = os.path.dirname(os.path.abspath(mpath))
     errs = direct.validate(m, json.load(open(direct.SCHEMA))) + direct.rules(m, ROUTES)
     if errs:
@@ -263,7 +270,14 @@ def package(mpath, out, make_zip=True, max_minutes=None, kinds=None, still_varia
     allmodels, allpacks, plan, missing_assets = {}, set(), {}, []
     for t in tiers:
         mt, jobs, notes, assets = build_jobs(m, t, mdir)
-        if still_variants > 1: jobs = with_variants(jobs, still_variants)
+        for sid, text in (alt_lines or {}).items():  # another wording of a narration line, as vo_<shot>_alt
+            i = next((i for i, j in enumerate(jobs) if j["id"] == f"vo_{sid}"), None)
+            if i is None: raise SystemExit(f"--alt-line: no narration job for {sid}")
+            k = copy.deepcopy(jobs[i]); k["id"] += "_alt"; k["workflow"] = k["workflow"].replace(f"vo_{sid}", f"vo_{sid}_alt")
+            for tg in ROUTES[k["route"]]["inputs"]["text"]:
+                nid, _, inp = tg.rpartition("."); k["_wf"][nid]["inputs"][inp] = text
+            jobs.insert(i + 1, k)
+        if still_variants > 1 or takes: jobs = with_variants(jobs, still_variants, takes)
         if kinds: jobs = [j for j in jobs if j["kind"] in kinds]
         lost = sorted({f["from"][4:] for j in jobs for f in j["files"] if str(f["from"]).startswith("job:")} - {j["id"] for j in jobs})
         if lost: print("these jobs feed selected ones but are left out; approve their files in the manifest first:", lost); return 2
@@ -277,7 +291,11 @@ def package(mpath, out, make_zip=True, max_minutes=None, kinds=None, still_varia
                 dst = os.path.join(b, "assets", v); os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copy2(p, dst)
             elif v not in missing_assets: missing_assets.append(v)
         est = estimate(mt, {"draft": "T4", "standard": "L4", "max": "A100"}[t], None, sorted(models), tier=t)
-        if kinds: est["assumptions"] += "; render time is for the full manifest, not only the selected kinds"
+        if work_minutes:
+            est["session_minutes"] = round(est["session_minutes"] - est["work_minutes"] + work_minutes, 1); est["work_minutes"] = work_minutes
+            est["compute_units"] = round(est["session_minutes"] / 60 * est["cu_per_hour"], 2)
+            est["assumptions"] = "render minutes given by hand from earlier measured runs; CU/hour is unverified"
+        elif kinds: est["assumptions"] += "; render time is for the full manifest, not only the selected kinds"
         plan[t] = {"min_vram_gb": direct.TIERS[t]["min_vram"], "jobs": jobs, "models": sorted(models), "notes": notes, "estimate": est}
         for f in models: allmodels[f] = MODELS.get(f) or {"url": None, "license": "unknown", "dir": "diffusion_models"}
     lock = {"comfyui": NODES["comfyui"], "packs": {u: NODES["packs"].get(u) for u in sorted(allpacks)}, "bundled": []}
@@ -302,8 +320,8 @@ def package(mpath, out, make_zip=True, max_minutes=None, kinds=None, still_varia
         for root, _, fs in os.walk(b):
             for f in fs:
                 rel = os.path.relpath(os.path.join(root, f), b)
-                if not rel.startswith("assets" + os.sep): zf.write(os.path.join(root, f), rel)
-    if os.listdir(os.path.join(b, "assets")):
+                if embed_assets or not rel.startswith("assets" + os.sep): zf.write(os.path.join(root, f), rel)
+    if os.listdir(os.path.join(b, "assets")) and not embed_assets:
         shutil.make_archive(os.path.join(out, f"{name}-assets"), "zip", b, "assets")
     nb = notebook.build(m, plan, lock, allmodels, base64.b64encode(buf.getvalue()).decode(), max_minutes)
     json.dump(nb, open(os.path.join(b, f"{m['id']}.ipynb"), "w"), indent=1)
@@ -465,6 +483,10 @@ def main(argv=None):
     k.add_argument("--max-session-minutes", type=float)
     k.add_argument("--kinds", help="comma list of job kinds to package: still,video,extra,audio (default all)")
     k.add_argument("--still-variants", type=int, default=1, help="seeds per still")
+    k.add_argument("--takes", help="seeds for single jobs, e.g. s02_video=2,music=2")
+    k.add_argument("--alt-line", action="append", default=[], help="SHOT=TEXT: also render another wording of that narration line")
+    k.add_argument("--work-minutes", type=float, help="render time to show in the estimate, when you have measured it")
+    k.add_argument("--embed-assets", action="store_true", help="put approved stills inside the notebook; hand that notebook over directly, never commit it")
     k.add_argument("--label", help="suffix for the bundle name, e.g. run1")
     o = sp.add_parser("orchestrate"); o.add_argument("manifest"); o.add_argument("--url", required=True)
     o.add_argument("--max-cu", type=float); o.add_argument("--cu-per-hour", type=float)
@@ -475,7 +497,8 @@ def main(argv=None):
     a = p.parse_args(argv)
     if a.cmd == "estimate":
         m = json.load(open(a.manifest)); print(json.dumps(estimate(m, a.gpu, a.cu_per_hour), indent=1)); return 0
-    if a.cmd == "package": return package(a.manifest, a.out, not a.no_zip, a.max_session_minutes, a.kinds and a.kinds.split(","), a.still_variants, a.label)
+    if a.cmd == "package": return package(a.manifest, a.out, not a.no_zip, a.max_session_minutes, a.kinds and a.kinds.split(","), a.still_variants, a.label, parse_takes(a.takes), a.embed_assets,
+                                         dict(x.split("=", 1) for x in a.alt_line), a.work_minutes)
     if a.cmd == "orchestrate": return orchestrate(a)
     if a.cmd == "teardown": return teardown(a.url)
     if a.cmd == "ingest": return ingest(a.manifest, a.outputs)

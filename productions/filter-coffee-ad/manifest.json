@@ -64,7 +64,7 @@
   "preflight": "pending",
   "bible": "pending",
   "plan": "pending",
-  "stills": "pending",
+  "stills": "done",
   "video": "pending",
   "continuity": "pending",
   "audio": "pending",
@@ -105,9 +105,9 @@
    "transition_in": "cut",
    "still": {
     "route": "still.flux2_4b",
-    "status": "pending",
+    "status": "done",
     "prompt": "Premium vertical coffee commercial photograph, warm golden morning side light from a window on the left, deep brown shadows, shallow depth of field, dark wooden table, a traditional South Indian coffee filter: two plain polished brass cylinders of equal width stacked one on top of the other, smooth straight vertical sides, closed with a flat round brass lid with a small knob, like a tall cylindrical canister. Roasted coffee beans scattered around its base, thin steam curling up beside it, wide empty space above. No glass, no funnel, no text, no people.",
-    "seed": 321,
+    "seed": 1321,
     "attempts": [
      {
       "n": 1,
@@ -138,7 +138,7 @@
       "route": "still.flux2_4b",
       "seed": 1321,
       "file": "filter-coffee-ad/google-colab-2/s01_still_v2/flux2k_00002_.png",
-      "verdict": "unjudged",
+      "verdict": "pass",
       "source": "google-colab package run"
      },
      {
@@ -149,7 +149,8 @@
       "verdict": "unjudged",
       "source": "google-colab package run"
      }
-    ]
+    ],
+    "approved": "filter-coffee-ad/google-colab-2/s01_still_v2/flux2k_00002_.png"
    },
    "video": {
     "route": "camera.fun",
@@ -160,7 +161,8 @@
      "MOVES": "slow-creep-in",
      "STEPS": "20",
      "CAM_W": "480",
-     "CAM_H": "832"
+     "CAM_H": "832",
+     "NEGATIVE": "blurry, low quality, distorted, warped metal, melting objects, extra cups, hands, people, text, watermark, flicker, jitter"
     }
    },
    "status": "pending"
@@ -183,9 +185,9 @@
    "transition_in": "xfade",
    "still": {
     "route": "still.flux2_4b",
-    "status": "pending",
+    "status": "done",
     "prompt": "Premium vertical coffee commercial photograph, warm golden morning side light from a window on the left, deep brown shadows, shallow depth of field, dark wooden table, close-up of a thin glossy stream of milky light-brown filter coffee pouring from the lip of a tilted brass tumbler at the top of the frame into a small straight-sided polished brass tumbler with a wide flared lip and no handle, which stands inside a wide deep brass bowl. Froth forming on the surface, steam rising, tumbler and bowl fully visible in the lower half. No text, no hands, no cup handles.",
-    "seed": 322,
+    "seed": 2322,
     "attempts": [
      {
       "n": 1,
@@ -224,10 +226,11 @@
       "route": "still.flux2_4b",
       "seed": 2322,
       "file": "filter-coffee-ad/google-colab-2/s02_still_v3/flux2k_00006_.png",
-      "verdict": "unjudged",
+      "verdict": "pass",
       "source": "google-colab package run"
      }
-    ]
+    ],
+    "approved": "filter-coffee-ad/google-colab-2/s02_still_v3/flux2k_00006_.png"
    },
    "video": {
     "route": "camera.fun",
@@ -238,7 +241,8 @@
      "MOVES": "locked-off",
      "STEPS": "20",
      "CAM_W": "480",
-     "CAM_H": "832"
+     "CAM_H": "832",
+     "NEGATIVE": "blurry, low quality, distorted, warped metal, melting objects, extra cups, hands, people, text, watermark, flicker, jitter"
     }
    },
    "status": "pending"
@@ -261,7 +265,7 @@
    "transition_in": "xfade",
    "still": {
     "route": "still.flux2_4b",
-    "status": "pending",
+    "status": "done",
     "prompt": "Premium vertical coffee commercial photograph, warm golden morning side light from a window on the left, deep brown shadows, shallow depth of field, dark wooden table, a small straight-sided polished brass tumbler with a wide flared lip and no handle, filled with frothy milky South Indian filter coffee, standing inside a matching wide deep straight-walled brass bowl called a davara, centred in the lower third. Steam rising, blurred green rainy window behind, large empty space above. No saucer, no cup handles, no text, no people.",
     "seed": 323,
     "attempts": [
@@ -286,7 +290,7 @@
       "route": "still.flux2_4b",
       "seed": 323,
       "file": "filter-coffee-ad/google-colab-2/s03_still/flux2k_00007_.png",
-      "verdict": "unjudged",
+      "verdict": "pass",
       "source": "google-colab package run"
      },
      {
@@ -305,7 +309,8 @@
       "verdict": "unjudged",
       "source": "google-colab package run"
      }
-    ]
+    ],
+    "approved": "filter-coffee-ad/google-colab-2/s03_still/flux2k_00007_.png"
    },
    "video": {
     "route": "camera.fun",
@@ -317,7 +322,8 @@
      "STRENGTH": "0.4",
      "STEPS": "20",
      "CAM_W": "480",
-     "CAM_H": "832"
+     "CAM_H": "832",
+     "NEGATIVE": "blurry, low quality, distorted, warped metal, melting objects, extra cups, hands, people, text, watermark, flicker, jitter"
     }
    },
    "status": "pending"
@@ -328,24 +334,8 @@
    "route": "audio.voice",
    "status": "pending",
    "params": {},
-   "seed": 7,
-   "lines": [
-    {
-     "shot": "s01",
-     "file": "filter-coffee-ad/google-colab-2/vo_s01/rosesfield-voice_00001.mp3",
-     "seconds": null
-    },
-    {
-     "shot": "s02",
-     "file": "filter-coffee-ad/google-colab-2/vo_s02/rosesfield-voice_00002.mp3",
-     "seconds": null
-    },
-    {
-     "shot": "s03",
-     "file": "filter-coffee-ad/google-colab-2/vo_s03/rosesfield-voice_00003.mp3",
-     "seconds": null
-    }
-   ]
+   "seed": 8,
+   "lines": []
   },
   "music": {
    "route": "audio.music_ace15_lite",
@@ -354,10 +344,10 @@
     "tags": "cinematic ambient, warm felt piano, soft veena-like plucked strings, gentle low strings, slow build, 72 bpm, intimate, premium, instrumental",
     "lyrics": "[instrumental]",
     "bpm": 72,
-    "key": "D major"
+    "key": "D major",
+    "seconds": 45
    },
-   "seed": 11,
-   "file": "filter-coffee-ad/google-colab-2/music/audio_00001.mp3"
+   "seed": 11
   }
  },
  "post": [],
@@ -417,6 +407,14 @@
     "vo_s02": "2.6 s for 9 words, fast or cut short; awaiting user listen",
     "vo_s03": "reject: 32.4 s for an 8-word line",
     "stills": "awaiting user pick"
+   }
+  },
+  {
+   "t": "2026-12-26T09:42:26",
+   "event": "user_approval",
+   "detail": {
+    "stills": "1B, 2C, 3A",
+    "spend": "Run 2 not approved yet"
    }
   }
  ]

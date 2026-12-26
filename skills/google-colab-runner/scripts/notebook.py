@@ -259,6 +259,7 @@ if MODE == "package":
         routes = sorted(dict.fromkeys(j["route"] for j in JOBS["tiers"][CHOSEN]["jobs"]), key=lambda r: r == "audio.voice")
         results = {}
         for i, route in enumerate(routes):
+            t_route = time.time()
             for attempt in (1, 2):
                 left = MAX_SESSION_MINUTES - (time.time() - SESSION_T0) / 60 - 3
                 if left < 1: results[route] = "not run: session cap"; break
@@ -268,6 +269,10 @@ if MODE == "package":
                 results[route] = {0: "done", 4: "some jobs failed", 5: "ComfyUI crashed"}.get(rc, f"exit {rc}")
                 if rc != 5: break
                 time.sleep(3); print("ComfyUI exit code:", COMFY_PROC.poll(), "(-9 usually means the machine ran out of memory)")
+            if OUTPUT == "zip" and i + 1 < len(routes) and time.time() - t_route > 600:  # a free session can end early
+                try:
+                    from google.colab import files; files.download(collect()); print("safety copy downloaded; still rendering")
+                except Exception as ex: print("safety copy failed:", ex)
     finally:
         RUNNER_ACTIVE = False
     print("RESULT:", results)
