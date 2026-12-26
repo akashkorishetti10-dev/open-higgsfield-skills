@@ -1,12 +1,12 @@
 # Setup report: AI video studio on Claude Code web and Google Colab
 
-Date: 2026-12-26. Nothing was bought, rendered or run on a GPU, and no model weights were downloaded.
+Date: 2026-12-26. Setup itself bought and rendered nothing. The user then ran the smoke test on Colab; its results are below.
 
 ## Verdict
 
 - **Package mode works** with Claude Code on the web and fits Colab's published rules. It is the supported path.
 - **Orchestrate mode should stay off.** It needs a public tunnel, which Colab's FAQ appears to disallow and this environment blocks.
-- **The first test is ready but has never run on a real GPU.** Its notebook is `colab/draft-smoke-test.ipynb`.
+- **The first test passed on a real Colab T4.** Its notebook is `colab/draft-smoke-test.ipynb`.
 
 ## Tasks
 
@@ -29,7 +29,19 @@ Date: 2026-12-26. Nothing was bought, rendered or run on a GPU, and no model wei
 - The spend and teardown boxes stop the notebook when unticked.
 - All 7 model links exist at their pinned versions. ComfyUI's pinned version contains the core nodes the test uses.
 - The bundled runner, ingest and resume steps work against a stand-in server that returns placeholder bytes.
-- **Not run:** the bundled test suites, because they create short clips with ffmpeg, and anything on a real GPU. Image quality, speed, memory fit and cost are all unproven.
+- **Not run:** the bundled test suites, because they create short clips with ffmpeg. Every route other than the two in the smoke test is unproven on a GPU.
+
+### First Colab run (T4, 2026-12-26)
+
+| Step | Measured | Estimate |
+|---|---|---|
+| Install | 59 s | 6 min |
+| Download 21.5 GB | about 5 min | 2.6 min |
+| Still, FLUX.2 Klein 4B, 1024x576 | 54 s | - |
+| Video, Wan Fun Camera 1.3B, 832x480, 49 frames, 20 steps | 581 s | - |
+| Both renders | 10.6 min | 8.2 min |
+
+Render times include loading the models. Both jobs finished on the first try. `shot_qc.py` passed the clip with 90/100 and flagged it as soft. The dolly-in is steady and the mug keeps its shape, but it pushes the handle and base out of frame by the end. Compute units used were not recorded.
 
 ## Models
 
@@ -109,4 +121,4 @@ Open, in order of importance:
 6. Tick `TEARDOWN` and run cell 11, or use Runtime > Disconnect and delete runtime.
 7. Upload the zip to Claude Code. If a cell fails, send its error text, and for render errors `/content/comfyui.log`. Never send your token.
 
-After a good run, record the real time and compute units, then plan the next test: LTX-2.5 on an L4 or larger. That one needs a paid runtime, accepted licences on Hugging Face and an `HF_TOKEN` Colab secret.
+The first run is done (results above). The next test is LTX-2.5 on an L4 or larger. That one needs a paid runtime, accepted licences on Hugging Face and an `HF_TOKEN` Colab secret.

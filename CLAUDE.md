@@ -33,7 +33,7 @@ python3 $C package $M --out dist --max-session-minutes 60   # writes the noteboo
 python3 $C ingest $M <outputs.zip>
 ```
 
-Take download size and compute units from the estimate table inside the packaged notebook. `colab.py estimate` also counts every fallback route, so it reads much too high (108 GB against 21.5 GB for the smoke test). All rates and timings are unverified placeholders until a real run replaces them.
+Take download size and compute units from the estimate table inside the packaged notebook. `colab.py estimate` also counts every fallback route, so it reads much too high (108 GB against 21.5 GB for the smoke test). Rates and timings are unverified placeholders, except the T4 smoke test measured in `docs/SETUP_REPORT.md`: a 3 s `camera.fun` clip took about 10 minutes.
 
 ## Colab rules
 

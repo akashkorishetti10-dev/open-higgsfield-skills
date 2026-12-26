@@ -91,7 +91,17 @@
     "route": "still.flux2_4b",
     "status": "pending",
     "prompt": "Photo, medium close-up of a plain white ceramic coffee mug on a wooden table beside a window, soft morning light from the left, faint steam rising, blurred green garden behind, no text, no people.",
-    "seed": 101
+    "seed": 101,
+    "attempts": [
+     {
+      "n": 1,
+      "route": "still.flux2_4b",
+      "seed": 101,
+      "file": "draft-smoke-test/google-colab/s01_still/flux2k_00001_.png",
+      "verdict": "unjudged",
+      "source": "google-colab package run"
+     }
+    ]
    },
    "video": {
     "route": "camera.fun",
@@ -101,7 +111,17 @@
     "params": {
      "MOVES": "dolly-in",
      "STEPS": "20"
-    }
+    },
+    "attempts": [
+     {
+      "n": 1,
+      "route": "camera.fun",
+      "seed": 202,
+      "file": "draft-smoke-test/google-colab/s01_video/vd_cam_00001.mp4",
+      "verdict": "unjudged",
+      "source": "google-colab package run"
+     }
+    ]
    },
    "status": "pending"
   }
@@ -126,5 +146,14 @@
   "estimate_gpu_minutes": null,
   "actual_gpu_minutes": null
  },
- "log": []
+ "log": [
+  {
+   "t": "2026-12-26T08:54:46",
+   "event": "google_colab_ingest",
+   "detail": {
+    "files": 2,
+    "tier": "draft"
+   }
+  }
+ ]
 }
