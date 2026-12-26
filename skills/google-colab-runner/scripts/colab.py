@@ -286,7 +286,7 @@ def package(mpath, out, make_zip=True, max_minutes=None):
                 if not rel.startswith("assets" + os.sep): zf.write(os.path.join(root, f), rel)
     if os.listdir(os.path.join(b, "assets")):
         shutil.make_archive(os.path.join(out, f"{name}-assets"), "zip", b, "assets")
-    nb = notebook.build(m, plan, lock, allmodels, base64.b64encode(buf.getvalue()).decode())
+    nb = notebook.build(m, plan, lock, allmodels, base64.b64encode(buf.getvalue()).decode(), max_minutes)
     json.dump(nb, open(os.path.join(b, f"{m['id']}.ipynb"), "w"), indent=1)
     open(os.path.join(b, "README.md"), "w").write(notebook.readme(m, plan, lock, allmodels, missing_assets))
     print(json.dumps({"bundle": b, "tiers": {t: {"jobs": len(p["jobs"]), "models": len(p["models"]), "skipped": len(p["notes"]),

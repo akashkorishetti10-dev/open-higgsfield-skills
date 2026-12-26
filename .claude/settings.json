@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "ask": [
+      "Bash(*direct.py* approve*)",
+      "Bash(*direct.py* run *--url*)",
+      "Bash(*colab.py* orchestrate*)",
+      "Bash(*comfy_client.py* run *)",
+      "Bash(*comfy_client.py* submit *)",
+      "Bash(*dispatch.py* run*)",
+      "Bash(*huggingface-cli download*)",
+      "Bash(*hf download*)",
+      "mcp__Elevenlabs_MCP__creative_generate_image",
+      "mcp__Elevenlabs_MCP__creative_generate_video",
+      "mcp__Elevenlabs_MCP__creative_generate_speech",
+      "mcp__Elevenlabs_MCP__creative_generate_in_flow",
+      "mcp__Elevenlabs_MCP__creative_edit_image",
+      "mcp__Elevenlabs_MCP__creative_transcribe_audio",
+      "mcp__Elevenlabs_MCP__creative_design_voice",
+      "mcp__Elevenlabs_MCP__creative_run_flow_nodes",
+      "mcp__Elevenlabs_MCP__creative_run_app",
+      "mcp__Elevenlabs_MCP__account_create_upgrade_link"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/secrets*)"
+    ]
+  }
+}

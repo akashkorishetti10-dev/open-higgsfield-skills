@@ -1530,8 +1530,13 @@
    "loaders": [
     "CLIPLoader.clip_name"
    ],
-   "license": "unknown: read the model card before use",
-   "url": null
+   "license": "Apache-2.0",
+   "url": "https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/6fc90a3b1b653e935a0d175e260736de25b84df5/split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors",
+   "repo": "Comfy-Org/Z-Image-Turbo",
+   "path": "split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors",
+   "revision": "6fc90a3b1b653e935a0d175e260736de25b84df5",
+   "bytes": 5631994051,
+   "gated": false
   },
   "qwen_3_8b_fp8mixed.safetensors": {
    "dir": "text_encoders",

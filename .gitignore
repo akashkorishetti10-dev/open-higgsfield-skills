@@ -31,3 +31,6 @@ dist/
 *-google-colab/
 *-google-colab*.zip
 *-outputs.zip
+
+# production work folders (renders, stills, reports); manifests stay tracked
+productions/*/*/

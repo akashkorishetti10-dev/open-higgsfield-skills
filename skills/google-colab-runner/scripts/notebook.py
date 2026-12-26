@@ -4,7 +4,8 @@ Google Colab secrets (name HF_TOKEN) or the HF_TOKEN environment variable."""
 import json
 
 KERNEL = {"kernelspec": {"name": "python3", "display_name": "Python 3"}, "language_info": {"name": "python"},
-          "accelerator": "GPU", "colab": {"provenance": [], "gpuType": "L4"}}
+          "accelerator": "GPU", "colab": {"provenance": []}}
+GPU_TYPE = {"draft": "T4", "standard": "L4", "max": "A100"}  # preselected runtime: the cheapest GPU that fits the manifest tier
 
 
 def md(src): return {"cell_type": "markdown", "metadata": {}, "source": src.strip("\n").splitlines(True)}
@@ -15,7 +16,7 @@ def code(src, title=None):
     return {"cell_type": "code", "metadata": meta, "execution_count": None, "outputs": [], "source": src.strip("\n").splitlines(True)}
 
 
-def build(m, plan, lock, models, payload_b64):
+def build(m, plan, lock, models, payload_b64, max_minutes=None):
     name = f"{m['id']}-google-colab"
     est = "\n".join(f"| {t} | {p['min_vram_gb']} GB | {len(p['jobs'])} | {p['estimate']['session_minutes']} | ~{p['estimate']['compute_units']} CU on {p['estimate']['gpu']} |" for t, p in plan.items())
     ltx = any("Lightricks" in (v.get("license") or "") for v in models.values())
@@ -46,17 +47,27 @@ when the director sends a teardown request. You can always stop it yourself: **R
 """),
         code(f"""
 #@title 1. Settings
+CONFIRM_SPEND = False  #@param {{type:"boolean"}}
+#@markdown Tick `CONFIRM_SPEND` after reading the estimate above. Nothing is installed, downloaded or rendered until you do.
 MODE = "package"  #@param ["package", "orchestrate"]
 #@markdown `package`: render the whole bundle here. `orchestrate`: start ComfyUI plus a tunnel and let the director drive it.
 TIER = "auto"  #@param ["auto", "draft", "standard", "max"]
-OUTPUT = "drive"  #@param ["drive", "zip"]
-TUNNEL = "cloudflared"  #@param ["none", "cloudflared"]
-MAX_SESSION_MINUTES = {int(max(p['estimate']['session_minutes'] for p in plan.values()) * 1.5 + 10)}  #@param {{type:"integer"}}
+OUTPUT = "{'zip' if m['tier'] == 'draft' else 'drive'}"  #@param ["drive", "zip"]
+#@markdown `zip` downloads through the browser: keep this tab open. `drive` survives a closed tab but asks for access to your Google Drive.
+TUNNEL = "none"  #@param ["none", "cloudflared"]
+MAX_SESSION_MINUTES = {int(max_minutes or max(p['estimate']['session_minutes'] for p in plan.values()) * 1.5 + 10)}  #@param {{type:"integer"}}
 IDLE_MINUTES = 15  #@param {{type:"integer"}}
 BUNDLE = "{name}"
 ROOT = "/content"
-import os, time
-SESSION_T0 = time.time()
+import os, threading, time
+if not CONFIRM_SPEND: raise RuntimeError("Stopped: tick CONFIRM_SPEND to approve the compute-unit use, then run again. To stop billing now: Runtime > Disconnect and delete runtime.")
+if "SESSION_T0" not in globals():
+    SESSION_T0 = time.time()
+    def _hard_stop():  # covers install and downloads too, before the watchdog in cell 7 exists
+        while (time.time() - SESSION_T0) / 60 < MAX_SESSION_MINUTES + 5: time.sleep(15)
+        print("hard stop: session cap passed; releasing the runtime", flush=True)
+        from google.colab import runtime; runtime.unassign()
+    threading.Thread(target=_hard_stop, daemon=True).start()
 os.makedirs(f"{{ROOT}}/{{BUNDLE}}", exist_ok=True)
 print("settings ok:", MODE, TIER, OUTPUT, TUNNEL, MAX_SESSION_MINUTES, "min cap")
 """, True),
@@ -97,14 +108,17 @@ def sh(cmd):
     print("$", cmd); r = subprocess.run(cmd, shell=True)
     if r.returncode: print("  (exit", r.returncode, ")")
     return r.returncode
+def must(cmd):  # a failed clone or checkout must not silently run unpinned code
+    if sh(cmd): raise RuntimeError("install step failed: " + cmd)
 if not os.path.isdir(COMFY):
-    sh(f"git clone -q {{NODES['comfyui']['repo']}} {{COMFY}}")
-sh(f"cd {{COMFY}} && git fetch -q origin && git checkout -q {{NODES['comfyui']['commit']}}")
-sh(f"cd {{COMFY}} && pip -q install -r requirements.txt")
+    must(f"git clone -q {{NODES['comfyui']['repo']}} {{COMFY}}")
+must(f"cd {{COMFY}} && git fetch -q origin && git checkout -q {{NODES['comfyui']['commit']}}")
+must(f"cd {{COMFY}} && pip -q install -r requirements.txt")
 for url, sha in NODES["packs"].items():
     d = f"{{COMFY}}/custom_nodes/" + url.rstrip("/").split("/")[-1]
-    if not os.path.isdir(d): sh(f"git clone -q {{url}} {{d}}")
-    sh(f"cd {{d}} && git fetch -q origin && git checkout -q {{sha}}" if sha else f"echo unpinned {{url}}")
+    if not os.path.isdir(d): must(f"git clone -q {{url}} {{d}}")
+    if not sha: raise RuntimeError(f"no pinned commit for {{url}}; add one to custom-nodes.lock.json")
+    must(f"cd {{d}} && git fetch -q origin && git checkout -q {{sha}}")
     if os.path.isfile(f"{{d}}/requirements.txt"): sh(f"pip -q install -r {{d}}/requirements.txt")
 for d in NODES.get("bundled", []):  # node packs shipped inside the skills collection
     sh(f"rm -rf {{COMFY}}/custom_nodes/{{d}} && cp -r {{ROOT}}/{{BUNDLE}}/custom_nodes/{{d}} {{COMFY}}/custom_nodes/{{d}}")
@@ -113,7 +127,15 @@ print("installed", len(NODES["packs"]), "pinned packs and", len(NODES.get("bundl
 """, True),
         code("""
 #@title 5. Download model files (your own HF token from Google Colab secrets)
-import urllib.request, shutil
+import urllib.request, urllib.parse, shutil
+ALLOW_MISSING_MODELS = False  #@param {type:"boolean"}
+class _KeepTokenOnHost(urllib.request.HTTPRedirectHandler):
+    # urllib forwards Authorization to any redirect target; Hugging Face redirects downloads to a CDN on another host
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new and urllib.parse.urlparse(newurl)[:2] != urllib.parse.urlparse(req.full_url)[:2]: new.remove_header("Authorization")
+        return new
+OPENER = urllib.request.build_opener(_KeepTokenOnHost)
 def hf_token():
     try:
         from google.colab import userdata
@@ -124,6 +146,9 @@ TOKEN = hf_token()
 print("HF token:", "found (not shown)" if TOKEN else "none: gated repos will fail; add the HF_TOKEN secret")
 MODELS = json.load(open(f"{ROOT}/{BUNDLE}/models.json"))["files"]
 need = JOBS["tiers"][CHOSEN]["models"]; skipped = []
+need_gb = sum((MODELS.get(f) or {}).get("bytes") or 0 for f in need) / 1e9; free_gb = shutil.disk_usage(ROOT).free / 1e9
+print(f"{len(need)} model files, at least {need_gb:.1f} GB; {free_gb:.0f} GB disk free")
+if need_gb + 5 > free_gb: raise RuntimeError("not enough disk for the models: pick a lower tier or a larger runtime")
 for f in need:
     e = MODELS.get(f) or {}
     dst = f"{COMFY}/models/{e.get('dir', 'diffusion_models').split('/')[0]}/{f}" if not e.get("dir", "").startswith("custom_nodes") else f"{COMFY}/{e['dir']}/{f.split('/')[-1]}"
@@ -131,14 +156,19 @@ for f in need:
     if not e.get("url"): skipped.append(f); continue
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     print(f"get  {f} ({(e.get('bytes') or 0)/1e9:.1f} GB) licence: {e.get('license')}")
-    req = urllib.request.Request(e["url"], headers={"Authorization": f"Bearer {TOKEN}"} if TOKEN else {})
+    # the token goes only to gated Hugging Face files
+    auth = TOKEN and e.get("gated") and urllib.parse.urlparse(e["url"])[:2] == ("https", "huggingface.co")
+    req = urllib.request.Request(e["url"], headers={"Authorization": f"Bearer {TOKEN}"} if auth else {})
     try:
-        with urllib.request.urlopen(req, timeout=120) as r, open(dst + ".part", "wb") as out: shutil.copyfileobj(r, out, 1 << 24)
+        with OPENER.open(req, timeout=120) as r, open(dst + ".part", "wb") as out: shutil.copyfileobj(r, out, 1 << 24)
+        got = os.path.getsize(dst + ".part")
+        if e.get("bytes") and got != e["bytes"]: raise ValueError(f"size {got} does not match the pinned {e['bytes']}")
         os.replace(dst + ".part", dst)
     except Exception as ex:
-        print("  FAILED:", type(ex).__name__, getattr(ex, "code", "")); skipped.append(f)
+        print("  FAILED:", type(ex).__name__, getattr(ex, "code", ""), ex if isinstance(ex, ValueError) else ""); skipped.append(f)
 del TOKEN
 if skipped: print("NOT downloaded (no URL or failed; place them by hand or the jobs that need them fail):", skipped)
+if skipped and not ALLOW_MISSING_MODELS: raise RuntimeError("stopped before rendering: model files are missing. Fix them and re-run this cell, or tick ALLOW_MISSING_MODELS.")
 """, True),
         code("""
 #@title 6. Start ComfyUI (127.0.0.1:8188) and wait until it answers
@@ -232,13 +262,16 @@ print("outputs:", z, "- back on your machine: python skills/google-colab-runner/
 """, True),
         code("""
 #@title 11. Tear down: release the runtime now (stops compute-unit use)
+#@markdown Tick this only after the outputs zip has finished downloading or is in Drive. "Run all" leaves it off so it cannot cut the download short.
+TEARDOWN = False  #@param {type:"boolean"}
+if not TEARDOWN: raise RuntimeError("Runtime still connected and billing. Check your outputs, tick TEARDOWN and run this cell.")
 from google.colab import runtime
 runtime.unassign()
 """, True),
     ]
     for i, c in enumerate(cells):  # nbformat 4.5 cell ids
         c["id"] = f"gcr-{i:02d}"
-    return {"nbformat": 4, "nbformat_minor": 5, "metadata": {**KERNEL, "colab": {**KERNEL["colab"], "name": f"{name}.ipynb"}}, "cells": cells}
+    return {"nbformat": 4, "nbformat_minor": 5, "metadata": {**KERNEL, "colab": {**KERNEL["colab"], "gpuType": GPU_TYPE[m["tier"]], "name": f"{name}.ipynb"}}, "cells": cells}
 
 
 def readme(m, plan, lock, models, missing):
@@ -254,7 +287,7 @@ Bundle generated by `google-colab-runner` for the video-director manifest `{m['i
 1. Open `{m['id']}.ipynb` in Google Colab (File > Upload notebook). Pick a GPU runtime.
 2. Add your own Hugging Face token as the Google Colab secret `HF_TOKEN` if any model repo is gated.
 3. If the bundle has assets, upload `{name}-assets.zip` to `/content` or MyDrive.
-4. Run cells 1-10. Cell 7 starts a watchdog that releases the runtime at the session cap or when idle.
+4. Tick `CONFIRM_SPEND` in cell 1 and run cells 1-10. Once the outputs are safe, tick `TEARDOWN` in cell 11 and run it. Cell 7 starts a watchdog that releases the runtime at the session cap or when idle.
 5. Bring `{name}-outputs.zip` home and run `colab.py ingest <manifest> <zip>`, then judge and continue with `direct.py run`.
 
 Or run `python runner.py --url <ComfyUI URL>` against any ComfyUI that has the nodes and models.

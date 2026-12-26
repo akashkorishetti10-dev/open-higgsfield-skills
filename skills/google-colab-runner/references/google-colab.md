@@ -14,13 +14,13 @@ When to use Google Colab: the user has no local GPU (or less than 16 GB), does n
    - `workflows/<tier>/<job>.api.json`: API-format graphs for each shot with every non-file value filled in, for each tier up to the manifest tier
    - `jobs.json`, `manifest.json`, `models.json`, `nodes.lock.json`, `runner.py`, `comfy_client.py`, bundled node packs in `custom_nodes/`, `README.md`
    - `<id>-google-colab-assets.zip` when the manifest references local inputs (reference images, a music track)
-2. Tell the user: open the notebook in Google Colab, pick a GPU, add the secret `HF_TOKEN` if a repo is gated, upload the assets zip if there is one, set `MODE = package`, and run all cells.
+2. Tell the user: open the notebook in Google Colab, pick a GPU, add the secret `HF_TOKEN` if a repo is gated, upload the assets zip if there is one, tick `CONFIRM_SPEND` in cell 1 and run all cells. Nothing installs or downloads before that tick. `MODE = package` and `TUNNEL = none` are the defaults; `OUTPUT` defaults to `zip` at draft tier and `drive` above it. The notebook stops before rendering if a model file is missing or has the wrong size (`ALLOW_MISSING_MODELS` overrides it).
 3. The runner picks the highest packaged tier that fits the GPU (T4 → draft, L4 → standard, A100/H100 → max, never above the manifest tier), renders stills then videos (chained shots use the previous clip's last frame), then audio jobs, and writes `outputs/state.json`. A re-run skips finished jobs.
-4. Cell 10 copies `<id>-google-colab-outputs.zip` to Drive or downloads it. The watchdog releases the runtime at the session cap or after `IDLE_MINUTES`.
-5. Back home: `colab.py ingest m.json <outputs.zip>` attaches the files as `unjudged` attempts. Judge them with still-qa and shot-qc, then `direct.py run` for continuity, audio mix, assembly and critique (local CPU is enough for those).
+4. Cell 10 copies `<id>-google-colab-outputs.zip` to Drive or downloads it. The watchdog releases the runtime at the session cap or after `IDLE_MINUTES`. Set the cap with `colab.py package --max-session-minutes N`. Cell 11 stops the billing once `TEARDOWN` is ticked: remind the user to do it after the outputs are safe.
+5. Back home: `colab.py ingest m.json <outputs.zip>` attaches the files as `unjudged` attempts. Judge them with still-qa and shot-qc and mark the accepted ones (`status: "done"` and `approved: "<file>"` on `still` and `video`, stages up to `video` done; otherwise the director renders them again), then `direct.py run` for continuity, audio mix, assembly and critique (local CPU is enough for those).
 
 ## B. Orchestrate mode (the director drives it)
-1. Give the user the notebook from step A.1 with `MODE = orchestrate` and `TUNNEL = cloudflared`. Cells 1-8 install, download, start ComfyUI and print a `https://<name>.trycloudflare.com` URL. Warn the user that anyone with that URL can use their ComfyUI while it is up. An ngrok URL, or Google Colab's documented local-runtime connection to a ComfyUI the user runs, works the same way: `--url` only needs the ComfyUI HTTP API.
+1. Give the user the notebook from step A.1 and have them set `MODE = orchestrate` and `TUNNEL = cloudflared` in cell 1. Google's FAQ disallows "connecting to remote proxies" on every managed runtime and web-UI-first use on free ones, so prefer package mode. Claude Code on the web also cannot reach `*.trycloudflare.com` unless the user allows that domain in the environment settings. Cells 1-8 install, download, start ComfyUI and print a `https://<name>.trycloudflare.com` URL. Warn the user that anyone with that URL can use their ComfyUI while it is up. An ngrok URL, or Google Colab's documented local-runtime connection to a ComfyUI the user runs, works the same way: `--url` only needs the ComfyUI HTTP API.
 2. `direct.py run m.json --target google-colab --url <URL>`:
    - reads `/system_stats` for the GPU and VRAM, downgrades the tier if needed, and writes the estimate to `target.colab`
    - exit 6 if there is no cap or the estimate is over it; exit 3 at the `spend` gate until approved
@@ -32,11 +32,11 @@ When to use Google Colab: the user has no local GPU (or less than 16 GB), does n
 `session = bootstrap (6 min) + download_GB × 0.12 min + GPU work × GPU speed factor + 3 min collect-and-stop reserve`; `CU = session / 60 × CU per hour`. The GPU work is the director's own tier estimate (renders × per-render seconds on a 24 GB-class GPU). All factors live in `references/gpu-tiers.json`. They are unverified: override `--cu-per-hour` with the figure from the Google Colab Resources panel.
 
 ## Secrets
-- The notebook reads `HF_TOKEN` from Google Colab secrets (`google.colab.userdata`) or the environment, uses it only in the request header, deletes the variable after the downloads and never prints it.
+- The notebook reads `HF_TOKEN` from Google Colab secrets (`google.colab.userdata`) or the environment, sends it only to huggingface.co and only for gated files (it is dropped when a download redirects to another host), deletes the variable after the downloads and never prints it.
 - No bundle file contains a token, a tunnel URL or a local path; `tests/test_static.py` checks the bundles for token-shaped strings.
 
 ## Limits
 - Untested on a real Google Colab GPU: tested only against `tests/mock_comfy.py`.
-- The model URL resolution covers 92 of 111 files; `models.json` marks the rest `url: null` and the notebook lists them as not downloaded.
+- The model URL resolution covers 117 of 135 files; `models.json` marks the rest `url: null` and the notebook lists them as not downloaded.
 - Custom node `requirements.txt` installs can conflict with Google Colab's preinstalled torch; check `/content/comfyui.log`.
 - The T4 has no bf16 and 16 GB; LTX 22B graphs may not fit even at draft.

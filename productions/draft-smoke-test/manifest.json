@@ -1,0 +1,130 @@
+{
+ "schema_version": "1.0",
+ "created": "2026-12-26T00:00:00",
+ "id": "draft-smoke-test",
+ "brief": {
+  "prompt": "One 3-second test shot that proves the Google Colab pipeline works end to end",
+  "kind": "other",
+  "length_s": 3,
+  "aspect": "16:9",
+  "fps": 24,
+  "style": "natural light, clean documentary look",
+  "audio": {
+   "narration": false,
+   "music": false,
+   "sfx": false,
+   "lip_sync": false,
+   "music_file": null,
+   "language": "en"
+  },
+  "captions": "off",
+  "deliverables": [
+   "16:9"
+  ],
+  "commercial_use": true,
+  "territory": null,
+  "annual_revenue_usd": null,
+  "defaults_used": [
+   "Apache-2.0, ungated models only",
+   "no audio"
+  ]
+ },
+ "target": {
+  "kind": "google_colab",
+  "url": "http://127.0.0.1:8188",
+  "gpu": "T4",
+  "vram_gb": 16,
+  "budget": {
+   "max_gpu_minutes": 20,
+   "max_credits": 3,
+   "credit_unit": "Google Colab compute units",
+   "deadline_minutes": null
+  }
+ },
+ "tier": "draft",
+ "tier_reason": "pipeline smoke test on the cheapest GPU",
+ "caps": {
+  "still_retries": 0,
+  "still_variants": 1,
+  "video_retries": 0,
+  "continuity_regens": 0,
+  "max_renders": 2,
+  "max_gpu_minutes": 20,
+  "pass_mean": 3.5,
+  "pass_min": 2
+ },
+ "gates": {
+  "bible": "human",
+  "plan": "human",
+  "spend": "human",
+  "final": "human"
+ },
+ "stages": {
+  "intake": "done",
+  "preflight": "pending",
+  "bible": "pending",
+  "plan": "pending",
+  "stills": "pending",
+  "video": "pending",
+  "continuity": "pending",
+  "audio": "pending",
+  "post": "pending",
+  "assembly": "pending",
+  "critique": "pending"
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "beat": "1 test",
+   "start_s": 0.0,
+   "duration_s": 3,
+   "type": "product",
+   "framing": "medium close-up",
+   "camera": "slow dolly-in",
+   "cast": [],
+   "location": "kitchen table",
+   "narration": null,
+   "sfx": null,
+   "chain_from": null,
+   "transition_in": "cut",
+   "still": {
+    "route": "still.flux2_4b",
+    "status": "pending",
+    "prompt": "Photo, medium close-up of a plain white ceramic coffee mug on a wooden table beside a window, soft morning light from the left, faint steam rising, blurred green garden behind, no text, no people.",
+    "seed": 101
+   },
+   "video": {
+    "route": "camera.fun",
+    "status": "pending",
+    "prompt": "Slow dolly-in toward the white mug on the wooden table. Steam rises gently. Soft morning light, steady camera.",
+    "seed": 202,
+    "params": {
+     "MOVES": "dolly-in",
+     "STEPS": "20"
+    }
+   },
+   "status": "pending"
+  }
+ ],
+ "audio": {},
+ "post": [],
+ "assembly": {
+  "status": "pending",
+  "xfade": 0,
+  "captions": "off",
+  "exports": [
+   {
+    "aspect": "16:9",
+    "method": "crop",
+    "file": null
+   }
+  ],
+  "output": null
+ },
+ "cost": {
+  "renders": 0,
+  "estimate_gpu_minutes": null,
+  "actual_gpu_minutes": null
+ },
+ "log": []
+}

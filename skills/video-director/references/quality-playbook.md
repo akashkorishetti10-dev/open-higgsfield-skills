@@ -80,7 +80,7 @@ The rates in direct.py (seconds per render) are **unverified placeholders**. Rep
 ## Open weights only
 Every route uses weights you can download and run locally. No closed or API-only models are allowed. The weights are open, but the licenses vary. Set `brief.commercial_use` and check:
 Limits that `direct.py` enforces are in `model-licenses.json`. In short:
-- MiniMax H3 and H3-Image: not licensed in the US, EU, UK or South Korea; elsewhere free below $20M revenue
+- MiniMax H3 and H3-Image: not licensed in the US, EU, UK or South Korea; elsewhere free below $20M revenue (H3) or $1M (H3-Image); outputs may not be used in the excluded places either
 - LTX-2: Lightricks Community License (not OSI), free commercial use below $10M
 - FLUX 3 Klein: FLUX Kommunity License, free commercial use below $5M
 - ACE Music V1 Flash: free, with a notice and a separate licence above $500k

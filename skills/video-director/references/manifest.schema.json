@@ -157,7 +157,7 @@
         "n": {"type": "integer", "minimum": 1}, "route": {"type": "string"}, "seed": {"type": "integer"},
         "prompt": {"type": "string"}, "ref": {"type": ["string", "null"]}, "prompt_id": {"type": ["string", "null"]},
         "file": {"type": ["string", "null"]}, "scores": {"type": "object", "additionalProperties": {"type": "number"}},
-        "verdict": {"type": "string", "enum": ["pass", "retry", "unparsed", "error", "pending"]}, "fix": {"type": ["string", "null"]}
+        "verdict": {"type": "string", "enum": ["pass", "retry", "unparsed", "error", "pending", "unjudged"]}, "fix": {"type": ["string", "null"]}, "source": {"type": "string"}
       }
     },
     "job": {
