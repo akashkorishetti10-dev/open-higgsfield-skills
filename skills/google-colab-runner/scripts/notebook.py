@@ -83,6 +83,15 @@ for cand in [f"{{ROOT}}/{name}-assets.zip", "/content/drive/MyDrive/{name}-asset
 import json
 JOBS = json.load(open(f"{{ROOT}}/{{BUNDLE}}/jobs.json"))
 if JOBS["missing_assets"]: print("WARNING: assets not in the bundle:", JOBS["missing_assets"])
+NEED = sorted({{f["from"][6:] for t in JOBS["tiers"].values() for j in t["jobs"] for f in j["files"] if str(f["from"]).startswith("asset:")}})
+def absent(): return [n for n in NEED if not os.path.isfile(f"{{ROOT}}/{{BUNDLE}}/assets/{{n}}")]
+if absent():
+    print("Choose {name}-assets.zip with the button below. The run waits for it.")
+    from google.colab import files
+    for data in files.upload().values():
+        if zipfile.is_zipfile(io.BytesIO(data)): zipfile.ZipFile(io.BytesIO(data)).extractall(f"{{ROOT}}/{{BUNDLE}}")
+    if absent(): raise SystemExit("Images are still missing. Run this cell again and choose {name}-assets.zip")
+if NEED: print("images ready:", len(NEED))
 print("bundle ready:", sorted(os.listdir(f"{{ROOT}}/{{BUNDLE}}")))
 """, True),
         code("""

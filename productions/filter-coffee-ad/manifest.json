@@ -416,6 +416,13 @@
     "stills": "1B, 2C, 3A",
     "spend": "Run 2 not approved yet"
    }
+  },
+  {
+   "t": "2026-12-26T09:46:21",
+   "event": "user_approval",
+   "detail": {
+    "spend": "Run 2 only: 4 clips, voice and music takes; 120 min cap on a free T4"
+   }
   }
  ]
 }
