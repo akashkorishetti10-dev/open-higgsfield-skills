@@ -52,6 +52,7 @@ def main():
     p.add_argument("--timeout", type=float, default=1800, help="per-job timeout in seconds")
     p.add_argument("--list", action="store_true")
     p.add_argument("--routes", help="comma list: run only the jobs on these routes")
+    p.add_argument("--jobs", help="comma list of job ids: run only these")
     p.add_argument("--gpu-name"); p.add_argument("--vram-gb", type=float)
     a = p.parse_args()
     plan = json.load(open(os.path.join(HERE, "jobs.json")))
@@ -70,6 +71,7 @@ def main():
     if state["tier"] != tier:
         print(f"state.json was made at tier {state['tier']}; keeping that tier so the run stays consistent"); tier = state["tier"]; jobs = plan["tiers"][tier]["jobs"]
     if only: jobs = [j for j in jobs if j["route"] in only]
+    if a.jobs: jobs = [j for j in jobs if j["id"] in a.jobs.split(",")]
     state["runs"].append({"started": time.strftime("%Y-%m-%dT%H:%M:%S"), "gpu": name, "url": a.url})
     cap = a.max_minutes or plan.get("max_session_minutes"); t0 = time.time()
 

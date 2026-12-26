@@ -87,9 +87,13 @@ NEED = sorted({{f["from"][6:] for t in JOBS["tiers"].values() for j in t["jobs"]
 def absent(): return [n for n in NEED if not os.path.isfile(f"{{ROOT}}/{{BUNDLE}}/assets/{{n}}")]
 if absent():
     print("Choose {name}-assets.zip with the button below. The run waits for it.")
+    print("Resuming after a dropped session? Select the newest {name}-outputs.zip as well (hold Ctrl): finished work is skipped.")
     from google.colab import files
     for data in files.upload().values():
-        if zipfile.is_zipfile(io.BytesIO(data)): zipfile.ZipFile(io.BytesIO(data)).extractall(f"{{ROOT}}/{{BUNDLE}}")
+        if not zipfile.is_zipfile(io.BytesIO(data)): continue
+        zf = zipfile.ZipFile(io.BytesIO(data)); old = "state.json" in zf.namelist()
+        zf.extractall(f"{{ROOT}}/{{BUNDLE}}" + ("/outputs" if old else ""))
+        if old: print("resuming: finished work restored")
     if absent(): raise SystemExit("Images are still missing. Run this cell again and choose {name}-assets.zip")
 if NEED: print("images ready:", len(NEED))
 print("bundle ready:", sorted(os.listdir(f"{{ROOT}}/{{BUNDLE}}")))
@@ -266,19 +270,26 @@ if MODE == "package":
     try:
         # one model family at a time, each in a fresh ComfyUI: 12-13 GB of system RAM does not hold two. Voice goes last.
         routes = sorted(dict.fromkeys(j["route"] for j in JOBS["tiers"][CHOSEN]["jobs"]), key=lambda r: r == "audio.voice")
-        results = {}
-        for i, route in enumerate(routes):
+        # each video clip is its own stage, so a finished clip is downloaded before the next one starts
+        stages = []
+        for r in routes:
+            js = [j for j in JOBS["tiers"][CHOSEN]["jobs"] if j["route"] == r]
+            stages += [(r, j["id"]) for j in js] if js[0]["kind"] == "video" else [(r, ",".join(j["id"] for j in js))]
+        results = {}; prev = None
+        for i, (route, ids) in enumerate(stages):
+            key = ids if "," not in ids else route
             t_route = time.time()
             for attempt in (1, 2):
                 left = MAX_SESSION_MINUTES - (time.time() - SESSION_T0) / 60 - 3
-                if left < 1: results[route] = "not run: session cap"; break
-                if i or attempt > 1: start_comfy()
-                rc = subprocess.run(["python", f"{ROOT}/{BUNDLE}/runner.py", "--tier", CHOSEN, "--routes", route,
+                if left < 1: results[key] = "not run: session cap"; break
+                if (prev and route != prev) or attempt > 1: start_comfy()
+                prev = route
+                rc = subprocess.run(["python", f"{ROOT}/{BUNDLE}/runner.py", "--tier", CHOSEN, "--jobs", ids,
                                      "--out", f"{ROOT}/{BUNDLE}/outputs", "--max-minutes", str(left)]).returncode
-                results[route] = {0: "done", 4: "some jobs failed", 5: "ComfyUI crashed"}.get(rc, f"exit {rc}")
+                results[key] = {0: "done", 4: "some jobs failed", 5: "ComfyUI crashed"}.get(rc, f"exit {rc}")
                 if rc != 5: break
                 time.sleep(3); print("ComfyUI exit code:", COMFY_PROC.poll(), "(-9 usually means the machine ran out of memory)")
-            if OUTPUT == "zip" and i + 1 < len(routes) and time.time() - t_route > 600:  # a free session can end early
+            if OUTPUT == "zip" and i + 1 < len(stages) and time.time() - t_route > 300:  # a free session can end early
                 try:
                     from google.colab import files; files.download(collect()); print("safety copy downloaded; still rendering")
                 except Exception as ex: print("safety copy failed:", ex)
