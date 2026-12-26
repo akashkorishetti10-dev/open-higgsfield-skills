@@ -59,7 +59,7 @@ Render times include loading the models. Both jobs finished on the first try. `s
 | Video | LTX-2.3 | LTX-2 community | Under $10M revenue | Text |
 | Video | Wan 2.1 and 2.2, Fun Camera, VACE, S2V | Apache-2.0 | Yes | Card |
 | Video | MiniMax H3 | MiniMax community | Under $20M; not in US, EU, UK, South Korea, **including where outputs are used**; name shown in product | Text |
-| Voice | Chatterbox Multilingual | MIT | Yes; output is watermarked. Hindi and English, **no Kannada** | Card |
+| Voice | Chatterbox Multilingual | MIT | Yes. The model card promises watermarked output, but the pinned node pack does not install the watermarker. Hindi and English, **no Kannada** | Card |
 | Voice, not wired in | IndicF5 (MIT), Indic Parler-TTS (Apache-2.0), ZONOS3-Mini (Apache-2.0) | as listed | Yes; all three list Kannada | Card |
 | Music | ACE-Step 1.5 | MIT upstream, Apache-2.0 on the repackage | Yes | Card |
 | Music | ACE Music V1 Flash | ACE community | Under $500k revenue; no music-generation service | Text |

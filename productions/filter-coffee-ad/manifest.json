@@ -1,0 +1,237 @@
+{
+ "schema_version": "1.0",
+ "created": "2026-12-26T00:00:00",
+ "id": "filter-coffee-ad",
+ "brief": {
+  "prompt": "Premium 15-second cinematic vertical advertisement for South Indian filter coffee, three scenes",
+  "kind": "ad",
+  "length_s": 15,
+  "aspect": "9:16",
+  "fps": 30,
+  "style": "premium coffee commercial, golden window light, brass and dark wood, slow camera",
+  "audio": {
+   "narration": true,
+   "music": true,
+   "sfx": true,
+   "lip_sync": false,
+   "music_file": null,
+   "language": "en"
+  },
+  "captions": "off",
+  "deliverables": [
+   "9:16"
+  ],
+  "commercial_use": true,
+  "territory": "IN",
+  "annual_revenue_usd": null,
+  "defaults_used": [
+   "no brand name",
+   "unrestricted licences only until revenue is confirmed"
+  ]
+ },
+ "target": {
+  "kind": "google_colab",
+  "url": "http://127.0.0.1:8188",
+  "gpu": "T4",
+  "vram_gb": 16,
+  "budget": {
+   "max_gpu_minutes": 165,
+   "max_credits": 5,
+   "credit_unit": "Google Colab compute units",
+   "deadline_minutes": null
+  }
+ },
+ "tier": "draft",
+ "tier_reason": "free T4 target",
+ "caps": {
+  "still_retries": 1,
+  "still_variants": 2,
+  "video_retries": 1,
+  "continuity_regens": 0,
+  "max_renders": 14,
+  "max_gpu_minutes": 165,
+  "pass_mean": 3.5,
+  "pass_min": 2
+ },
+ "gates": {
+  "bible": "human",
+  "plan": "human",
+  "spend": "human",
+  "final": "human"
+ },
+ "stages": {
+  "intake": "done",
+  "preflight": "pending",
+  "bible": "pending",
+  "plan": "pending",
+  "stills": "pending",
+  "video": "pending",
+  "continuity": "pending",
+  "audio": "pending",
+  "post": "pending",
+  "assembly": "pending",
+  "critique": "pending"
+ },
+ "bible": {
+  "logline": "Light, pour, first sip: a slow morning in three shots.",
+  "cast": [
+   {
+    "id": "set",
+    "descriptor": "polished brass filter, tumbler and davara saucer on dark wood, golden side light from the left",
+    "ref_image": null,
+    "seed": null
+   }
+  ],
+  "style": "premium coffee commercial, golden window light",
+  "lut": null,
+  "voice": "calm, warm English narration"
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "beat": "1 atmosphere",
+   "start_s": 0,
+   "duration_s": 5,
+   "type": "establishing",
+   "framing": "close-up",
+   "camera": "slow dolly-in",
+   "cast": [
+    "set"
+   ],
+   "location": "South Indian kitchen, window side",
+   "narration": "Some mornings begin with light.",
+   "sfx": "soft room tone, faint birds",
+   "chain_from": null,
+   "transition_in": "cut",
+   "still": {
+    "route": "still.flux2_4b",
+    "status": "pending",
+    "prompt": "Premium vertical coffee commercial photograph, warm golden morning side light from a window on the left, deep brown shadows, shallow depth of field, polished brass and dark wood, a traditional South Indian brass coffee filter standing on a dark wooden counter, roasted coffee beans scattered around its base, thin steam rising from the top, wide empty space above. No text, no people.",
+    "seed": 311
+   },
+   "video": {
+    "route": "camera.fun",
+    "status": "pending",
+    "prompt": "Slow smooth dolly-in toward the brass coffee filter. Thin steam curls upward through a golden sunbeam. Everything else stays still.",
+    "seed": 411,
+    "params": {
+     "MOVES": "slow-creep-in",
+     "STEPS": "20",
+     "CAM_W": "480",
+     "CAM_H": "832"
+    }
+   },
+   "status": "pending"
+  },
+  {
+   "id": "s02",
+   "beat": "2 pour",
+   "start_s": 5,
+   "duration_s": 5,
+   "type": "product",
+   "framing": "macro",
+   "camera": "locked-off",
+   "cast": [
+    "set"
+   ],
+   "location": "South Indian kitchen, window side",
+   "narration": "Others, with the slow, dark pour of filter coffee.",
+   "sfx": "coffee pouring into a metal tumbler",
+   "chain_from": null,
+   "transition_in": "xfade",
+   "still": {
+    "route": "still.flux2_4b",
+    "status": "pending",
+    "prompt": "Premium vertical coffee commercial photograph, warm golden morning side light from a window on the left, deep brown shadows, shallow depth of field, polished brass and dark wood, macro shot of a thin glossy stream of dark milky filter coffee pouring from a brass vessel above the frame into a brass tumbler, froth forming on the surface, steam rising, tumbler fully visible in the lower half. No text, no hands.",
+    "seed": 312
+   },
+   "video": {
+    "route": "camera.fun",
+    "status": "pending",
+    "prompt": "Locked-off camera. A continuous thin stream of hot coffee pours smoothly down into the brass tumbler, froth swirls and rises slowly, steam drifts upward.",
+    "seed": 412,
+    "params": {
+     "MOVES": "locked-off",
+     "STEPS": "20",
+     "CAM_W": "480",
+     "CAM_H": "832"
+    }
+   },
+   "status": "pending"
+  },
+  {
+   "id": "s03",
+   "beat": "3 hero",
+   "start_s": 10,
+   "duration_s": 5,
+   "type": "product",
+   "framing": "medium close-up",
+   "camera": "slow orbit",
+   "cast": [
+    "set"
+   ],
+   "location": "South Indian kitchen, window side",
+   "narration": "Take your time. It was made for this.",
+   "sfx": "tumbler set down on brass, soft steam",
+   "chain_from": null,
+   "transition_in": "xfade",
+   "still": {
+    "route": "still.flux2_4b",
+    "status": "pending",
+    "prompt": "Premium vertical coffee commercial photograph, warm golden morning side light from a window on the left, deep brown shadows, shallow depth of field, polished brass and dark wood, a brass tumbler of frothy South Indian filter coffee sitting in its brass davara saucer on a dark wooden table, centred in the lower third, steam rising, blurred green rainy window behind, large empty space above for a title. No text, no people.",
+    "seed": 313
+   },
+   "video": {
+    "route": "camera.fun",
+    "status": "pending",
+    "prompt": "Slow gentle orbit around the brass tumbler. Steam rises softly from the froth. Smooth, steady motion.",
+    "seed": 413,
+    "params": {
+     "MOVES": "arc-left-45",
+     "STRENGTH": "0.4",
+     "STEPS": "20",
+     "CAM_W": "480",
+     "CAM_H": "832"
+    }
+   },
+   "status": "pending"
+  }
+ ],
+ "audio": {
+  "voiceover": {
+   "route": "audio.voice",
+   "status": "pending",
+   "params": {},
+   "seed": 7
+  },
+  "music": {
+   "route": "audio.music_ace15",
+   "status": "pending",
+   "params": {
+    "tags": "cinematic ambient, warm felt piano, soft veena-like plucked strings, gentle low strings, slow build, 72 bpm, intimate, premium, instrumental",
+    "lyrics": "[instrumental]"
+   },
+   "seed": 11
+  }
+ },
+ "post": [],
+ "assembly": {
+  "status": "pending",
+  "xfade": 0.5,
+  "captions": "off",
+  "exports": [
+   {
+    "aspect": "9:16",
+    "method": "crop",
+    "file": null
+   }
+  ],
+  "output": null
+ },
+ "cost": {
+  "renders": 0,
+  "estimate_gpu_minutes": null,
+  "actual_gpu_minutes": null
+ },
+ "log": []
+}

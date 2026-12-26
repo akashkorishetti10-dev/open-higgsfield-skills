@@ -48,7 +48,7 @@ Take download size and compute units from the estimate table inside the packaged
 |---|---|---|
 | Still | FLUX.2 Klein 4B (`still.flux2_4b`) for safe commercial use; FLUX 3 Klein (`still.klein`) for quality | FLUX 3: under $5M revenue, gated. FLUX.2 **9B** is non-commercial |
 | Video | LTX-2.5 (`video.i2v`); Wan 2.1 Fun Camera 1.3B (`camera.fun`) for cheap tests | LTX: under $10M revenue, gated, about 43 GB, not for a T4 |
-| Voice | Chatterbox Multilingual (`audio.voice`), MIT, watermarked output | 23 languages including Hindi and English, **not Kannada** |
+| Voice | Chatterbox Multilingual (`audio.voice`), MIT. The pinned node pack leaves the audio watermark out, so label AI voices yourself | 23 languages including Hindi and English, **not Kannada** |
 | Music | ACE-Step 1.5; ACE Music V1 Flash | Flash: under $500k revenue |
 | Lip-sync | LTX-2.3 (`video.lipsync`) | under $10M revenue |
 | Editing | ffmpeg through `film-assembly`, `subtitles-captions`, `shot-qc` | runs here, free |
